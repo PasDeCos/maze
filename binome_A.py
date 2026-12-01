@@ -32,16 +32,9 @@ class Labyrinthe:
         for i in range(n**2):
             ligne = []
             for j in range(n**2):
-                voisin_droite = (j == i + 1) and (i % n != n - 1)
-                voisin_gauche = (j == i - 1) and (i % n != 0)
-                voisin_bas = (j == i + n)
-                voisin_haut = (j == i - n)
-
-                if voisin_droite or voisin_gauche or voisin_bas or voisin_haut:
-                    ligne.append(1)
-                else:
-                    ligne.append(0)
+                ligne.append(0)
             matrice.append(ligne)
+        return matrice
         
 
     def _chemin_aleatoire(self, debut, fin, longueur = None, visites = None):
@@ -80,7 +73,7 @@ class Labyrinthe:
             
 
         # creer des branches depuis l'entree selon la difficulte
-    def _branches(self):
+    def _branches_en_cordonee(self):
         bon_chemin = self._chemin_aleatoire(self.entree, self.sortie)
         branches = [bon_chemin]
         case_traitee = list(bon_chemin)  
@@ -99,11 +92,35 @@ class Labyrinthe:
 
         return branches
 
+
+    def _branches(self, branches_en_cordonee):
+        sommets = []
+        for branche in branches_en_cordonee:
+            sommets.append([])
+            for case in branche:
+                sommets[-1].append(case[0] + (case[1]*self.taille))
+        return sommets
+
+
+    def _arretes(self, branches):
+        arretes = []
+        for branche in branches:
+            for i in range(len(branche)-1):
+                arretes.append((branche[i], branche[i+1]))
+        return arretes
+
+
     def matrice(self):
-        branches = self._branches(self)
+        branches = self._branches_en_cordonee()
+        sommets = self._branches(branches)
+        arretes = self._arretes(sommets)
+
+        matrice = self._cree_vide()
+        for arrete in arretes:
+            matrice[arrete[0]][arrete[1]] = 1
+            matrice[arrete[1]][arrete[0]] = 1
+        return matrice
 
 
-
-    
     def __str__(self):
         pass
